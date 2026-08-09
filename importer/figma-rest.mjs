@@ -127,7 +127,17 @@ function convert(n, stats) {
   ;(function walk(node) { byId.set(node.id, node); (node.children || []).forEach(walk) })(tree)
   for (const c of kids) {
     const slot = byId.get(c.id.replace(/[:;]/g, '_'))
-    if (slot) Object.assign(slot, convert(c, stats), { pull: slot.pull, z: slot.z, spaceAfter: slot.spaceAfter })
+    if (!slot) continue
+    const real = convert(c, stats)
+    // Never let the converted node's own children replace the ones the
+    // geometry pass placed inside this slot — that silently deletes content
+    // whose only home in the tree was here.
+    const realIds = new Set((real.children || []).map((x) => x.id))
+    const adopted = (slot.children || []).filter((x) => !realIds.has(x.id))
+    Object.assign(slot, real, {
+      children: [...(real.children || []), ...adopted],
+      pull: slot.pull, z: slot.z, spaceAfter: slot.spaceAfter,
+    })
   }
 
   return {

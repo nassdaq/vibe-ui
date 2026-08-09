@@ -39,10 +39,21 @@ const contains = (a, b) =>
 
 // ---- 0. containment: a box fully inside another is its child, not its sibling
 export function nest(boxes) {
-  const roots = []
   const sorted = [...boxes].sort((a, b) => b.w * b.h - a.w * a.h)   // largest first
+
+  // A box that would swallow most of its siblings is a backdrop, not a
+  // container. Adopting them invents a hierarchy the design does not have,
+  // and every one of them is lost the moment the backdrop's real children
+  // replace the adopted set. One file lost half its nodes exactly this way.
+  const backdrop = new Set()
+  for (const p of sorted) {
+    const swallowed = sorted.filter((b) => b !== p && contains(p, b)).length
+    if (swallowed > Math.max(2, (sorted.length - 1) * 0.5)) { backdrop.add(p); p.isBackdrop = true }
+  }
+
+  const roots = []
   for (const box of sorted) {
-    const parent = sorted.find((p) => contains(p, box))
+    const parent = sorted.find((p) => !backdrop.has(p) && contains(p, box))
     if (parent) (parent.kids ||= []).push(box)
     else roots.push(box)
   }
