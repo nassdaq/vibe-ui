@@ -1,0 +1,122 @@
+{
+  "nodes": [
+    {
+      "id": "t_eyebrow",
+      "role": "eyebrow",
+      "text": "Invoicing, unbothered",
+      "chars": 21
+    },
+    {
+      "id": "t_h1",
+      "role": "display",
+      "text": "Get paid without chasing anyone.",
+      "chars": 32
+    },
+    {
+      "id": "t_lead",
+      "role": "lead",
+      "text": "Ledgerline writes the reminder, tracks the payment and files the receipt. You keep designing.",
+      "chars": 93
+    },
+    {
+      "id": "btn_hero",
+      "role": "button",
+      "text": "Start free",
+      "chars": 10
+    },
+    {
+      "id": "t_note",
+      "role": "body",
+      "text": "No card. 14 days.",
+      "chars": 17
+    },
+    {
+      "id": "t_stat",
+      "role": "body",
+      "text": "11 days",
+      "chars": 7
+    },
+    {
+      "id": "t_statsub",
+      "role": "body",
+      "text": "faster payment, median",
+      "chars": 22
+    },
+    {
+      "id": "t_h2",
+      "role": "h2",
+      "text": "Built for people who bill by the project.",
+      "chars": 41
+    },
+    {
+      "id": "t_p1h",
+      "role": "h3",
+      "text": "Reminders that don't sound like you wrote them at 1am",
+      "chars": 53
+    },
+    {
+      "id": "t_p1b",
+      "role": "body",
+      "text": "Escalating tone, sent on your schedule, paused the moment money lands. Nothing goes out that you would not have signed.",
+      "chars": 119
+    },
+    {
+      "id": "t_p2h",
+      "role": "h3",
+      "text": "Retainers that roll themselves",
+      "chars": 30
+    },
+    {
+      "id": "t_p2b",
+      "role": "body",
+      "text": "Recurring scope, automatic proration, and a running balance the client can actually read.",
+      "chars": 89
+    },
+    {
+      "id": "t_p3h",
+      "role": "h3",
+      "text": "Books that close in an afternoon",
+      "chars": 32
+    },
+    {
+      "id": "t_p3b",
+      "role": "body",
+      "text": "Every receipt matched and categorised, exported the way your accountant already asks for it.",
+      "chars": 92
+    },
+    {
+      "id": "t_quote",
+      "role": "body",
+      "text": "\"I stopped budgeting a day a month for invoice admin. That day went back into client work — it paid for the tool eleven times over.\"",
+      "chars": 132
+    },
+    {
+      "id": "t_citename",
+      "role": "body",
+      "text": "Ama Serwaa",
+      "chars": 10
+    },
+    {
+      "id": "t_citerole",
+      "role": "body",
+      "text": "Brand designer, Accra",
+      "chars": 21
+    },
+    {
+      "id": "t_h2close",
+      "role": "h2",
+      "text": "Send your first invoice tonight.",
+      "chars": 32
+    },
+    {
+      "id": "btn_close",
+      "role": "button",
+      "text": "Start free",
+      "chars": 10
+    }
+  ],
+  "absent": [
+    "no section subtitles beyond those listed",
+    "no elements other than those in layout.json"
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "spec": "uicp/0.1",
+  "compiledFrom": "compiler/design.json",
+  "project": "Ledgerline",
+  "viewports": {
+    "expanded": 1440,
+    "medium": 900,
+    "compact": 480
+  },
+  "capabilities": [
+    "relational-layout",
+    "optical-offsets",
+    "container-bleed",
+    "overlap",
+    "layered-shadow",
+    "per-viewport-overrides",
+    "verbatim-content"
+  ],
+  "reference": {
+    "expanded": {
+      "file": "reference/expanded-1440.png",
+      "width": 1440,
+      "sha256": "33166c65c3c00d51c5fbf4ca8fefe35ac97b12038e458a83af2f7b77916c9947"
+    },
+    "medium": {
+      "file": "reference/medium-900.png",
+      "width": 900,
+      "sha256": "c15b6180c65d561ef6e1f92c828694b19c26bbb37d45ba46f31501becde5f6e0"
+    },
+    "compact": {
+      "file": "reference/compact-480.png",
+      "width": 480,
+      "sha256": "af162b8fcef9c77d8d7d2aa65bf1d7f75865f71e38a47ffa9142d120462de285"
+    }
+  },
+  "checksums": {
+    "layout.json": "24dce3b47d97519446b3c058841a3a0be7d1c705db6eca5f1512b359021dd39e",
+    "type.json": "ad0895bd3646e6b13ded4235172a4529548c4a60da9faf92292b9f5103c98e76",
+    "spacing.json": "bc51ac5bbbc44239a2da8f04d5198299a5a2c7ab39a329acda93845faa02b2fb",
+    "color.json": "a8eec09b30f65514c00ce40257288fcee02360f5547721014d18c2567a757474",
+    "effects.json": "169e4ad856815e1e25424272b95eef8f8bd159e10367a4a350edde38cef62734",
+    "motion.json": "e46dda2b5e0827929a611db681b8512363abf4732dbdc86714e871ddb8597dc1",
+    "responsive.json": "3119a1e1e8497535623468586f5497bdd33c3116657a14c018d212af9a3a35df",
+    "content.json": "d286f8f07fdefe753e9de8a3825c77b23bcfcdc4528d4c8526b2ecd85134baf7",
+    "assets.json": "2a44cbf46b01364e02f8b0727bf779509d8884b061a978120f01d1e8f08ecc5c"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "assets": [
+    {
+      "id": "img_art",
+      "file": "assets/img-1.svg",
+      "bytes": 852,
+      "sha256": "a4f00ff6cbfd18dea6da91b54ccc3296c315e2fa10bc5ede671f8cc1b4d708c4",
+      "alt": "Invoice, sent and settled",
+      "aspect": 1.4,
+      "fit": "cover",
+      "focal": "50% 50%"
+    }
+  ]
+}
