@@ -1,0 +1,16 @@
+node_modules/
+
+# build output
+package/
+package.zip
+
+# generated documents (produced by seed.mjs / brix-hero.mjs)
+compiler/design.json
+importer/design.json
+
+# experiment + report artefacts
+runs/
+verifier/out/
+bench/out/
+editor/public/design.json
+editor-smoke.png
