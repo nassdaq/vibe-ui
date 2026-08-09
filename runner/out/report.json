@@ -1,0 +1,53 @@
+[
+  {
+    "id": "reference",
+    "label": "reuses <Button>",
+    "url": "/?page=reference",
+    "pixelHash": "4b5ebe205e73133c",
+    "reactDetected": true,
+    "elements": [
+      {
+        "tag": "button",
+        "text": "Pay now",
+        "renderedBy": "Button",
+        "ancestry": [
+          "Button",
+          "Reference"
+        ],
+        "provenance": "design-system",
+        "fiberFound": true
+      }
+    ],
+    "score": {
+      "interactiveElements": 1,
+      "reusedFromDesignSystem": 1,
+      "bespoke": 0,
+      "reuseRate": 1
+    }
+  },
+  {
+    "id": "bespoke",
+    "label": "inline hand-rolled button",
+    "url": "/?page=bespoke",
+    "pixelHash": "4b5ebe205e73133c",
+    "reactDetected": true,
+    "elements": [
+      {
+        "tag": "button",
+        "text": "Pay now",
+        "renderedBy": "Bespoke",
+        "ancestry": [
+          "Bespoke"
+        ],
+        "provenance": "bespoke",
+        "fiberFound": true
+      }
+    ],
+    "score": {
+      "interactiveElements": 1,
+      "reusedFromDesignSystem": 0,
+      "bespoke": 1,
+      "reuseRate": 0
+    }
+  }
+]
