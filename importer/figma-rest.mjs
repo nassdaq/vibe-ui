@@ -181,6 +181,40 @@ async function inlineImages({ fileKey, token, wanted, tree }) {
   return { inlined, failed }
 }
 
+// Shared by both importers: a Figma-shaped node tree becomes a document.
+// OpenPencil's `eval` emits the same shape, so structure recovery, gradients
+// and craft extraction are identical whichever door the design came through.
+export function convertFigmaDocument({ doc, fileName, source }) {
+  const stats = { autoLayout: 0, geometry: 0, text: 0, image: 0, box: 0, wanted: new Map() }
+  const frameW = Math.round(doc.absoluteBoundingBox?.width || 1440)
+  const tree = convert(doc, stats)
+
+  const seen = new Set()
+  ;(function w(n) { seen.add(n.id); (n.children || []).forEach(w) })(tree)
+  const dropped = []
+  ;(function w(n) {
+    if (n.visible !== false && !seen.has(n.id.replace(/[:;]/g, '_'))) dropped.push(`${n.type} ${n.name}`)
+    ;(n.children || []).forEach(w)
+  })(doc)
+  stats.dropped = dropped
+
+  const wanted = stats.wanted
+  delete stats.wanted
+
+  return {
+    wanted, tree,
+    doc: {
+      version: 1,
+      meta: { name: fileName || doc.name, viewports: { expanded: frameW, medium: 900, compact: 480 } },
+      motion: [],
+      source: { ...source, frameWidth: frameW },
+      root: { ...BASE(), id: 'root', type: 'section', name: 'Page', padTop: 0, padBottom: 0, padX: 0,
+        maxWidth: 0, background: solidFill(doc) || '#ffffff', children: [tree] },
+    },
+    stats,
+  }
+}
+
 export async function importFromFigma({ url, token }) {
   const { fileKey, nodeId } = parseFigmaUrl(url)
   const res = await fetch(`${API}/files/${fileKey}/nodes?ids=${encodeURIComponent(nodeId)}&geometry=paths`,

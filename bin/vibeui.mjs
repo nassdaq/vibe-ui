@@ -71,7 +71,29 @@ report names the failing field, so fix that field rather than guessing.
     case 'import': {
       const url = positional[0]
       const token = flag('token', process.env.FIGMA_TOKEN)
-      if (!url) throw new Error('usage: vibeui import <figma-url>')
+      if (!url) throw new Error('usage: vibeui import <figma-url | file.pen | file.fig>')
+
+      // A local .pen or .fig goes through OpenPencil — no token, no rate limit,
+      // no seat gate, and OpenPencil documents arrive with real flex layout.
+      if (/\.(pen|fig)$/i.test(url)) {
+        const { importFromOpenPencil, isOpenPencilFile } = await import(join(ROOT, 'importer/openpencil.mjs'))
+        if (!isOpenPencilFile(url)) throw new Error(`no such file: ${url}`)
+        const out = flag('design', readConfig().design || 'design.json')
+        const { doc, stats } = await importFromOpenPencil({ file: url, nodeId: flag('node'), bin: flag('bin', 'openpencil') })
+        writeFileSync(out, JSON.stringify(doc, null, 2))
+        console.log(`imported "${doc.meta.name}" from ${url} -> ${out}`)
+        console.log(`  ${stats.autoLayout} auto-layout frame(s) mapped directly`)
+        console.log(`  ${stats.geometry} frame(s) had no auto-layout — structure inferred from geometry`)
+        console.log(`  ${stats.text} text, ${stats.image} image, ${stats.box} box`)
+        if (stats.dropped?.length) {
+          console.log(`\n  ${stats.dropped.length} node(s) LOST during conversion:`)
+          stats.dropped.slice(0, 10).forEach((d) => console.log(`    - ${d}`))
+        }
+        console.log(`\n  Images are not embedded on this path yet — export them with:`)
+        console.log(`    openpencil export ${url} --format png`)
+        break
+      }
+
       if (!token) throw new Error('no Figma token — pass --token or set FIGMA_TOKEN\n  figma.com > Settings > Security > personal access tokens')
       const { importFromFigma } = await import(join(ROOT, 'importer/figma-rest.mjs'))
       const out = flag('design', readConfig().design || 'design.json')
