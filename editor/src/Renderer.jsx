@@ -95,7 +95,10 @@ export function styleFor(n, vp) {
   }
   if (n.z) { s.position = s.position || 'relative'; s.zIndex = n.z }
   if (n.spaceAfter) s.marginBottom = px(n.spaceAfter)
-  if (n.selfX) s.justifySelf = n.selfX
+  // 'start' means "no opinion" — emitting it makes block-level boxes shrink to
+  // fit in Chromium, which silently narrowed any container whose content was
+  // narrower than the column. The compiler already treats it as the default.
+  if (n.selfX && n.selfX !== 'start') s.justifySelf = n.selfX
   if (n.widthMode === 'hug') s.width = 'fit-content'
   if (n.widthMode === 'fixed' && n.width) { s.width = px(n.width); s.flexShrink = 0 }
   return s
