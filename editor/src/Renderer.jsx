@@ -26,6 +26,7 @@ export function styleFor(n, vp) {
       s.gridTemplateColumns = n.ratio.split(/\s+/).map((x) => `${x}fr`).join(' ')
     }
     if (n.background) s.background = n.background
+    if (n.gradient) s.backgroundImage = n.gradient
     if (n.radius) s.borderRadius = px(n.radius)
     if (n.padY) { s.paddingTop = px(n.padY); s.paddingBottom = px(n.padY) }
     if (n.padX) { s.paddingLeft = px(n.padX); s.paddingRight = px(n.padX) }
@@ -41,6 +42,13 @@ export function styleFor(n, vp) {
     s.color = n.color
     s.margin = 0
     if (n.italic) s.fontStyle = 'italic'
+    // gradient text: paint the gradient and clip it to the glyphs
+    if (n.gradient) {
+      s.backgroundImage = n.gradient
+      s.WebkitBackgroundClip = 'text'
+      s.backgroundClip = 'text'
+      s.color = 'transparent'
+    }
     if (n.measure) s.maxWidth = `${n.measure}ch`
     // Figma gives text frames a px width; `ch` alone cannot express it, and
     // without this the line-breaks are wrong on every imported heading.

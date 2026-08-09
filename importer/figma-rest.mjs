@@ -25,6 +25,20 @@ const solidFill = (n) => {
 }
 const hasImageFill = (n) => (n.fills || []).some((f) => f.type === 'IMAGE' && f.visible !== false)
 
+// Gradient text is everywhere in this genre and a solid-fill reader returns
+// nothing for it. Defaulting that to black paints an invisible headline on a
+// dark hero — the failure looks like a missing node rather than a wrong colour.
+const rgba = (c) => `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${(c.a ?? 1).toFixed(3)})`
+const gradientOf = (n) => {
+  const f = (n.fills || []).find((f) => /GRADIENT_(LINEAR|RADIAL)/.test(f.type) && f.visible !== false)
+  if (!f) return ''
+  const stops = (f.gradientStops || []).map((s) => `${rgba(s.color)} ${(s.position * 100).toFixed(1)}%`).join(', ')
+  if (f.type === 'GRADIENT_RADIAL') return `radial-gradient(circle, ${stops})`
+  const [a, b] = f.gradientHandlePositions || []
+  const deg = a && b ? (Math.atan2(b.x - a.x, -(b.y - a.y)) * 180 / Math.PI + 360) % 360 : 180
+  return `linear-gradient(${deg.toFixed(1)}deg, ${stops})`
+}
+
 const ALIGN = { MIN: 'flex-start', CENTER: 'center', MAX: 'flex-end', BASELINE: 'baseline', SPACE_BETWEEN: 'space-between' }
 const TEXT_ALIGN = { LEFT: 'left', CENTER: 'center', RIGHT: 'right', JUSTIFIED: 'left' }
 
@@ -46,9 +60,9 @@ const toBox = (n) => {
     text: n.characters || '', fontSize: Math.round(n.style?.fontSize || 16),
     fontWeight: n.style?.fontWeight || 400, family: n.style?.fontFamily || 'Inter',
     lineHeight: n.style?.lineHeightPx && n.style?.fontSize ? +(n.style.lineHeightPx / n.style.fontSize).toFixed(3) : 1.4,
-    color: solidFill(n) || '#000000',
+    color: solidFill(n) || '', gradient: gradientOf(n),
   })
-  else Object.assign(box, { background: solidFill(n), radius: Math.round(n.cornerRadius || 0) })
+  else Object.assign(box, { background: solidFill(n), gradient: gradientOf(n), radius: Math.round(n.cornerRadius || 0) })
   return box
 }
 
@@ -64,7 +78,7 @@ function convert(n, stats) {
       family: b.family, fontSize: b.fontSize, fontWeight: b.fontWeight, lineHeight: b.lineHeight,
       tracking: n.style?.letterSpacing && n.style?.fontSize ? +(n.style.letterSpacing / n.style.fontSize).toFixed(4) : 0,
       measure: 0, width: Math.round(n.absoluteBoundingBox?.width || 0),
-      align: TEXT_ALIGN[n.style?.textAlignHorizontal] || 'left', color: b.color, italic: /italic/i.test(n.style?.fontPostScriptName || ''), shadow,
+      align: TEXT_ALIGN[n.style?.textAlignHorizontal] || 'left', color: b.color || (b.gradient ? '' : 'inherit'), gradient: b.gradient, italic: /italic/i.test(n.style?.fontPostScriptName || ''), shadow,
     }
   }
 
@@ -72,13 +86,14 @@ function convert(n, stats) {
     const b = toBox(n)
     if (b.kind === 'image') {
       stats.image++
+      stats.wanted.set(b.id, { figmaId: n.id, format: n.type === 'VECTOR' || /icon|logo|vector/i.test(n.name) ? 'svg' : 'png' })
       return { ...base, id: b.id, type: 'image', name: n.name, src: '', alt: n.name,
         aspect: +(b.w / Math.max(b.h, 1)).toFixed(3), radius: b.radius, widthMode: 'fixed', width: Math.round(b.w), fit: 'cover', focal: '50% 50%', shadow }
     }
     stats.box++
     return { ...base, id: b.id, type: 'stack', name: n.name, direction: 'column', gap: 0,
       align: 'flex-start', justify: 'flex-start', widthMode: 'fixed', width: Math.round(b.w),
-      background: b.background, radius: b.radius, padY: 0, padX: 0, shadow }
+      background: b.background, gradient: b.gradient, radius: b.radius, padY: 0, padX: 0, shadow }
   }
 
   const kids = (n.children || []).filter((c) => c.visible !== false)
@@ -123,6 +138,39 @@ function convert(n, stats) {
   }
 }
 
+// The nodes endpoint returns geometry and fills but never pixels. Rendered
+// bytes come from /v1/images, which hands back short-lived URLs — so fetch them
+// and inline, rather than shipping links that expire.
+async function inlineImages({ fileKey, token, wanted, tree }) {
+  const byFormat = { svg: [], png: [] }
+  for (const [sanitized, meta] of wanted) byFormat[meta.format].push(meta.figmaId)
+
+  const urls = {}
+  for (const [format, ids] of Object.entries(byFormat)) {
+    if (!ids.length) continue
+    const q = `${API}/images/${fileKey}?ids=${encodeURIComponent(ids.join(','))}&format=${format}${format === 'png' ? '&scale=2' : ''}`
+    const res = await fetch(q, { headers: { 'X-Figma-Token': token } })
+    if (!res.ok) continue
+    Object.assign(urls, (await res.json()).images || {})
+  }
+
+  const bySanitized = new Map()
+  ;(function walk(n) { bySanitized.set(n.id, n); (n.children || []).forEach(walk) })(tree)
+
+  let inlined = 0, failed = 0
+  await Promise.all([...wanted].map(async ([sanitized, meta]) => {
+    const node = bySanitized.get(sanitized)
+    const src = urls[meta.figmaId]
+    if (!node || !src) { failed++; return }
+    try {
+      const bytes = Buffer.from(await (await fetch(src)).arrayBuffer())
+      node.src = `data:image/${meta.format === 'svg' ? 'svg+xml' : 'png'};base64,${bytes.toString('base64')}`
+      inlined++
+    } catch { failed++ }
+  }))
+  return { inlined, failed }
+}
+
 export async function importFromFigma({ url, token }) {
   const { fileKey, nodeId } = parseFigmaUrl(url)
   const res = await fetch(`${API}/files/${fileKey}/nodes?ids=${encodeURIComponent(nodeId)}&geometry=paths`,
@@ -132,9 +180,16 @@ export async function importFromFigma({ url, token }) {
   const doc = json.nodes?.[nodeId]?.document
   if (!doc) throw new Error(`node ${nodeId} not found in ${fileKey}`)
 
-  const stats = { autoLayout: 0, geometry: 0, text: 0, image: 0, box: 0 }
+  const stats = { autoLayout: 0, geometry: 0, text: 0, image: 0, box: 0, wanted: new Map() }
   const tree = convert(doc, stats)
   const frameW = Math.round(doc.absoluteBoundingBox?.width || 1440)
+
+  const img = stats.wanted.size
+    ? await inlineImages({ fileKey, token, wanted: stats.wanted, tree })
+    : { inlined: 0, failed: 0 }
+  stats.inlined = img.inlined
+  stats.failedImages = img.failed
+  delete stats.wanted
 
   return {
     doc: {

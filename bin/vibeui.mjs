@@ -81,6 +81,7 @@ report names the failing field, so fix that field rather than guessing.
       console.log(`  ${stats.autoLayout} auto-layout frame(s) mapped directly`)
       console.log(`  ${stats.geometry} frame(s) had no auto-layout — structure inferred from geometry`)
       console.log(`  ${stats.text} text, ${stats.image} image, ${stats.box} box`)
+      console.log(`  ${stats.inlined}/${stats.image} image(s) rendered and inlined${stats.failedImages ? `, ${stats.failedImages} failed` : ''}`)
       if (stats.geometry) console.log(`\n  Inferred structure is a reading of the layout, not a fact.\n  Check it in \`vibeui studio\` before compiling.`)
       break
     }

@@ -87,6 +87,7 @@ walk(doc.root, (n) => {
     tracking: n.tracking ? `${n.tracking}em` : '0',
     measure: n.measure ? `${n.measure}ch` : null,
     align: n.align || 'left', color: n.color, italic: !!n.italic,
+    ...(n.gradient ? { gradient: n.gradient, gradientNote: 'paint as background-image and clip to the glyphs; color is transparent' } : {}),
     // the renderer uppercases the eyebrow role; if that is not stated here the
     // consumer can only discover it by looking at the reference image
     textTransform: n.role === 'eyebrow' ? 'uppercase' : 'none',
