@@ -181,8 +181,21 @@ export async function importFromFigma({ url, token }) {
   if (!doc) throw new Error(`node ${nodeId} not found in ${fileKey}`)
 
   const stats = { autoLayout: 0, geometry: 0, text: 0, image: 0, box: 0, wanted: new Map() }
-  const tree = convert(doc, stats)
   const frameW = Math.round(doc.absoluteBoundingBox?.width || 1440)
+  const tree = convert(doc, stats)
+
+  // Every Figma node must appear in the output. Structure inference is allowed
+  // to be a bad reading of the layout; it is never allowed to lose content.
+  // Half of one file went missing here — whole groups, the display headline,
+  // the price — and the import still reported success.
+  const seen = new Set()
+  ;(function w(n) { seen.add(n.id); (n.children || []).forEach(w) })(tree)
+  const dropped = []
+  ;(function w(n) {
+    if (n.visible !== false && !seen.has(n.id.replace(/[:;]/g, '_'))) dropped.push(`${n.type} ${n.name}`)
+    ;(n.children || []).forEach(w)
+  })(doc)
+  stats.dropped = dropped
 
   const img = stats.wanted.size
     ? await inlineImages({ fileKey, token, wanted: stats.wanted, tree })
@@ -194,7 +207,11 @@ export async function importFromFigma({ url, token }) {
   return {
     doc: {
       version: 1,
-      meta: { name: json.name || doc.name, viewports: { expanded: 1440, medium: 900, compact: 480 } },
+      // The base viewport IS the frame width. Compiling a 1728px design into a
+      // 1440px canvas makes every absolute width overflow by construction —
+      // the artwork spills, the background stops short, and none of it is the
+      // designer's fault.
+      meta: { name: json.name || doc.name, viewports: { expanded: frameW, medium: 900, compact: 480 } },
       motion: [],
       source: { tool: 'figma', fileKey, nodeId, frameWidth: frameW },
       root: { ...BASE(), id: 'root', type: 'section', name: 'Page', padTop: 0, padBottom: 0, padX: 0,

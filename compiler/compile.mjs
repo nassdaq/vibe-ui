@@ -15,13 +15,16 @@ import { resolveFonts } from './fonts.mjs'
 
 const SRC = process.argv[2] || 'compiler/design.json'
 const OUT = 'package'
-const VIEWPORTS = { expanded: 1440, medium: 900, compact: 480 }
+// honour the document's own viewports; an imported design's base width is
+// the Figma frame width, not an assumed 1440
+let VIEWPORTS = { expanded: 1440, medium: 900, compact: 480 }
 
 if (!existsSync(SRC)) {
   console.error(`no design at ${SRC}\nExport design.json from the editor, or pass a path.`)
   process.exit(1)
 }
 const doc = JSON.parse(readFileSync(SRC, 'utf8'))
+if (doc.meta?.viewports) VIEWPORTS = doc.meta.viewports
 
 rmSync(OUT, { recursive: true, force: true })
 for (const d of ['', '/assets', '/reference']) mkdirSync(OUT + d, { recursive: true })

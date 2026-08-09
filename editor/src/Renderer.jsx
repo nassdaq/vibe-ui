@@ -169,8 +169,12 @@ export function Node({ node, vp, selectedId, onSelect }) {
 }
 
 export function Renderer({ doc, vp, selectedId, onSelect }) {
+  // Page background comes from the document, not a constant. Hardcoding a
+  // light value painted cream everywhere a dark design's content did not
+  // reach, which reads as the background failing to cover the page.
+  const page = doc.root?.background || '#ffffff'
   return (
-    <div style={{ width: '100%', overflowX: 'clip', background: '#faf8f5' }}>
+    <div style={{ width: '100%', minHeight: '100%', overflowX: 'clip', background: page }}>
       <Node node={doc.root} vp={vp} selectedId={selectedId} onSelect={onSelect} />
     </div>
   )
