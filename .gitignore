@@ -14,3 +14,4 @@ verifier/out/
 bench/out/
 editor/public/design.json
 editor-smoke.png
+responsive/inferred.json
