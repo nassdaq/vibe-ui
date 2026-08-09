@@ -24,6 +24,17 @@ const FALLBACK = {
 }
 const guessGeneric = (family) => /serif|georgia|palatino|iowan|times|garamond|playfair|lora|merriweather/i.test(family) ? 'serif' : 'sans'
 
+// The stack must LEAD with the family. Emitting only the substitutes means a
+// consumer that follows the chain literally never requests the real face — the
+// machine may well have it installed. That is the difference between "use this,
+// or these if it is missing" and "do not use this".
+const stackFor = (family) => {
+  const seen = new Set()
+  return [`"${family}"`, ...FALLBACK[guessGeneric(family)].split(',').map((s) => s.trim())]
+    .filter((f) => { const k = f.replace(/"/g, '').toLowerCase(); return seen.has(k) ? false : seen.add(k) })
+    .join(', ')
+}
+
 export async function resolveFonts({ families, weights, outDirs }) {
   const resolved = []
   const unresolved = []
@@ -31,7 +42,7 @@ export async function resolveFonts({ families, weights, outDirs }) {
 
   for (const family of families) {
     if (SYSTEM.test(family)) {
-      unresolved.push({ family, reason: 'system or foundry face — not distributable', fallback: FALLBACK[guessGeneric(family)] })
+      unresolved.push({ family, reason: 'system or foundry face — not distributable', fontFamily: stackFor(family) })
       continue
     }
     const wanted = [...new Set(weights)].sort((a, b) => a - b)
@@ -42,7 +53,7 @@ export async function resolveFonts({ families, weights, outDirs }) {
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
       css = await res.text()
     } catch (e) {
-      unresolved.push({ family, reason: `not available from Google Fonts (${e.message})`, fallback: FALLBACK[guessGeneric(family)] })
+      unresolved.push({ family, reason: `not available from Google Fonts (${e.message})`, fontFamily: stackFor(family) })
       continue
     }
 
@@ -69,7 +80,7 @@ export async function resolveFonts({ families, weights, outDirs }) {
       kept++
     }
     if (kept) resolved.push({ family, faces: kept })
-    else unresolved.push({ family, reason: 'no latin subset returned', fallback: FALLBACK[guessGeneric(family)] })
+    else unresolved.push({ family, reason: 'no latin subset returned', fontFamily: stackFor(family) })
   }
 
   // Two stylesheets: relative paths for the package, absolute for the dev server
@@ -87,7 +98,7 @@ export async function resolveFonts({ families, weights, outDirs }) {
     manifest: {
       resolved, unresolved, faces,
       warning: unresolved.length
-        ? `${unresolved.length} family(ies) are not packaged. Reproduction depends on them being installed on the target machine; line breaking and vertical rhythm will drift if they are not.`
+        ? `${unresolved.length} family(ies) are not packaged. Use the stated fontFamily stack verbatim — it names the real face first. Reproduction depends on that face being installed on the target machine; line breaking and vertical rhythm will drift if it is not.`
         : null,
     },
     packageCss: rules(''),

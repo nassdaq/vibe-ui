@@ -164,7 +164,7 @@ const { manifest: fontManifest, packageCss, devCss } =
   await resolveFonts({ families, weights: fontWeights, outDirs: [OUT, 'editor/public'] })
 files['fonts.json'] = fontManifest
 writeFileSync(`${OUT}/fonts.json`, JSON.stringify(fontManifest, null, 2))
-writeFileSync(`${OUT}/fonts.css`, packageCss)
+writeFileSync(`${OUT}/fonts.css`, packageCss || '/* no packaged faces — see fonts.json for the families you must have installed */\n')
 writeFileSync('editor/public/fonts.css', devCss)
 
 // ---------- reference render: same Renderer as the canvas ----------
@@ -242,6 +242,10 @@ writeFileSync(`${OUT}/manifest.json`, JSON.stringify({
 writeFileSync(`${OUT}/SKILL.md`, readFileSync('compiler/SKILL.template.md', 'utf8'))
 
 try {
+  // zip -r UPDATES an existing archive rather than replacing it, so a previous
+  // compile's files survive inside the new one. A package that silently carries
+  // another design's fonts and assets is not a package.
+  rmSync('package.zip', { force: true })
   execFileSync('zip', ['-qr', 'package.zip', OUT])
   console.log('zipped -> package.zip')
 } catch { console.log('(zip CLI unavailable — package/ directory written)') }
