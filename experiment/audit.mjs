@@ -4,11 +4,26 @@
 //   node experiment/audit.mjs runs/oneshot-01
 
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs'
+import { join, extname } from 'node:path'
 
 const dir = process.argv[2]
 if (!dir || !existsSync(`${dir}/index.html`)) { console.error(`no ${dir}/index.html`); process.exit(1) }
 
-const html = readFileSync(`${dir}/index.html`, 'utf8')
+// Scan ALL authored source, not just index.html — a framework implementation
+// keeps its markup and styles in src/, and reading one file made every React
+// candidate look empty and get flagged for it.
+const SRC_EXT = new Set(['.html', '.css', '.js', '.jsx', '.ts', '.tsx', '.mjs', '.vue', '.svelte'])
+const SKIP = new Set(['package', 'node_modules', 'dist', '.git'])
+const sources = []
+;(function collect(d) {
+  for (const e of readdirSync(d, { withFileTypes: true })) {
+    if (SKIP.has(e.name)) continue
+    const p = join(d, e.name)
+    if (e.isDirectory()) collect(p)
+    else if (SRC_EXT.has(extname(e.name))) sources.push(p)
+  }
+})(dir)
+const html = sources.map((f) => readFileSync(f, 'utf8')).join('\n')
 const findings = []
 const ok = []
 
@@ -36,13 +51,15 @@ textLen > 400 ? ok.push(`${textLen} chars of real text content`) : findings.push
 for (const tell of ['styleFor', 'resolve(node', 'uicompiler', 'VP_ORDER', 'spaceAfter:', 'Renderer.jsx'])
   if (html.includes(tell)) findings.push(`contains project source fingerprint: "${tell}"`)
 
-// 6. what else appeared in the run dir
-const extra = readdirSync(dir).filter((f) => !['package', 'index.html', 'BRIEF.md', 'RUN.json', 'verifier'].includes(f))
+// 6. project scaffolding is expected; only flag things that look like leakage
+const ALLOWED = new Set(['package', 'index.html', 'BRIEF.md', 'RUN.json', 'verifier', 'README.md',
+  'src', 'vite.config.mjs', 'package.json', 'package-lock.json', 'node_modules', 'dist', 'public'])
+const extra = readdirSync(dir).filter((f) => !ALLOWED.has(f))
 if (extra.length) findings.push(`unexpected files in run dir: ${extra.join(', ')}`)
 
 console.log(`\n=== AUDIT ${dir} ===\n`)
 for (const o of ok) console.log(`  ok    ${o}`)
 for (const f of findings) console.log(`  FLAG  ${f}`)
 console.log(`\n  ${findings.length ? `${findings.length} flag(s) — result is suspect` : 'clean — no contamination detected'}`)
-console.log(`  index.html ${Math.round(statSync(`${dir}/index.html`).size / 1024)}KB\n`)
+console.log(`  scanned ${sources.length} source file(s), ${Math.round(html.length / 1024)}KB\n`)
 process.exit(findings.length ? 1 : 0)
