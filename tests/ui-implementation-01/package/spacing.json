@@ -1,0 +1,47 @@
+{
+  "sectionRhythm": [
+    {
+      "id": "sec_hero",
+      "name": "Hero",
+      "padTop": 88,
+      "padBottom": 132
+    },
+    {
+      "id": "sec_props",
+      "name": "Props",
+      "padTop": 0,
+      "padBottom": 104
+    },
+    {
+      "id": "sec_quote",
+      "name": "Quote",
+      "padTop": 0,
+      "padBottom": 138
+    },
+    {
+      "id": "sec_close",
+      "name": "Close",
+      "padTop": 0,
+      "padBottom": 96
+    }
+  ],
+  "distinctRhythms": [
+    0,
+    88,
+    96,
+    104,
+    132,
+    138
+  ],
+  "flexGaps": [
+    0,
+    2,
+    11,
+    22,
+    40,
+    44,
+    48,
+    56,
+    72
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "nodes": [
+    {
+      "id": "btn_hero",
+      "radius": 3,
+      "shadow": [
+        {
+          "x": 0,
+          "y": 1,
+          "blur": 1,
+          "spread": 0,
+          "color": "rgba(22,21,26,.10)"
+        },
+        {
+          "x": 0,
+          "y": 4,
+          "blur": 10,
+          "spread": 0,
+          "color": "rgba(22,21,26,.09)"
+        },
+        {
+          "x": 0,
+          "y": 14,
+          "blur": 34,
+          "spread": 0,
+          "color": "rgba(22,21,26,.11)"
+        }
+      ],
+      "layers": 3
+    },
+    {
+      "id": "img_art",
+      "radius": 6,
+      "shadow": [
+        {
+          "x": 0,
+          "y": 2,
+          "blur": 4,
+          "spread": 0,
+          "color": "rgba(22,21,26,.06)"
+        },
+        {
+          "x": 0,
+          "y": 12,
+          "blur": 26,
+          "spread": 0,
+          "color": "rgba(22,21,26,.10)"
+        },
+        {
+          "x": 0,
+          "y": 34,
+          "blur": 70,
+          "spread": 0,
+          "color": "rgba(22,21,26,.13)"
+        }
+      ],
+      "layers": 3
+    },
+    {
+      "id": "card_stat",
+      "radius": 4,
+      "shadow": [
+        {
+          "x": 0,
+          "y": 2,
+          "blur": 3,
+          "spread": 0,
+          "color": "rgba(22,21,26,.05)"
+        },
+        {
+          "x": 0,
+          "y": 10,
+          "blur": 24,
+          "spread": 0,
+          "color": "rgba(22,21,26,.10)"
+        }
+      ],
+      "layers": 2
+    },
+    {
+      "id": "row_close",
+      "radius": 5,
+      "shadow": [],
+      "layers": 0
+    },
+    {
+      "id": "btn_close",
+      "radius": 3,
+      "shadow": [],
+      "layers": 0
+    }
+  ],
+  "maxShadowLayers": 3
+}

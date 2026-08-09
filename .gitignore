@@ -1,0 +1,17 @@
+node_modules/
+
+# build output (repo root only — nested copies inside runs are evidence)
+/package/
+/package.zip
+
+# generated documents (produced by seed.mjs / brix-hero.mjs)
+compiler/design.json
+importer/design.json
+
+# experiment + report artefacts
+runs/
+verifier/out/
+bench/out/
+editor/public/design.json
+editor-smoke.png
+responsive/inferred.json

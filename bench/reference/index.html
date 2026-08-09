@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ledgerline — designed reference</title>
+<style>
+  :root {
+    --ink: #16151a;
+    --ink-soft: #56525f;
+    --paper: #faf8f5;
+    --accent: #2f4dd0;
+    --rule: #e2ddd4;
+    /* type scale: perfect fourth 1.333, with a deliberate display outlier */
+    --t-body: 17px;
+    --t-lead: 21px;
+    --t-h3: 23px;
+    --t-h2: 38px;
+    --t-display: 67px;  /* outlier — breaks the ratio on purpose */
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 var(--t-body)/1.65 "Helvetica Neue", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 32px; position: relative; }
+
+  /* ---- hero: asymmetric, art bleeds past the container ---- */
+  .hero { padding-top: 88px; padding-bottom: 132px; overflow: hidden; position: relative; }
+  .hero-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 56px; align-items: start; }
+  .eyebrow {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.09em;
+    text-transform: uppercase; color: var(--accent); margin: 0 0 20px;
+  }
+  h1 {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-weight: 400; font-size: var(--t-display); line-height: 1.04;
+    letter-spacing: -0.021em; margin: 0 0 26px; max-width: 11ch;
+  }
+  h1 em { font-style: italic; color: var(--accent); }
+  .lead {
+    font-size: var(--t-lead); line-height: 1.55; color: var(--ink-soft);
+    max-width: 46ch; margin: 0 0 36px; font-weight: 300;
+  }
+  .cta-row { display: flex; align-items: center; gap: 22px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--ink); color: var(--paper);
+    padding: 15px 26px 15px 28px; border-radius: 3px;
+    font-size: 16px; font-weight: 500; text-decoration: none;
+    box-shadow: 0 1px 1px rgba(22,21,26,.10), 0 4px 10px rgba(22,21,26,.09), 0 14px 34px rgba(22,21,26,.11);
+  }
+  .btn svg { position: relative; top: 0.5px; }   /* optical: arrow rides high */
+  .btn-note { font-size: 14.5px; color: var(--ink-soft); }
+
+  /* art bleeds off the right edge of the container */
+  .hero-art {
+    position: relative; margin-right: -130px; margin-top: 14px;
+  }
+  .hero-art svg { display: block; width: 100%; height: auto; border-radius: 6px;
+    box-shadow: 0 2px 4px rgba(22,21,26,.06), 0 12px 26px rgba(22,21,26,.10), 0 34px 70px rgba(22,21,26,.13); }
+  /* card overlaps the art */
+  .stat-card {
+    position: absolute; left: -64px; bottom: -46px;
+    background: #fff; border: 1px solid var(--rule); border-radius: 4px;
+    padding: 18px 22px 19px; width: 216px;
+    box-shadow: 0 2px 3px rgba(22,21,26,.05), 0 10px 24px rgba(22,21,26,.10);
+  }
+  .stat-card b { display: block; font-size: 30px; font-weight: 600; letter-spacing: -0.015em; }
+  .stat-card span { font-size: 14px; color: var(--ink-soft); }
+
+  /* ---- value props: rhythm differs from hero on purpose ---- */
+  .props { padding-bottom: 104px; }
+  h2 {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-weight: 400; font-size: var(--t-h2); letter-spacing: -0.014em;
+    margin: 0 0 44px; max-width: 20ch; line-height: 1.15;
+  }
+  .prop-list { display: grid; grid-template-columns: 1fr 1fr; gap: 52px 72px; }
+  .prop:first-child { grid-column: 1 / -1; max-width: 60ch; }  /* first one is wider — not a 3-up */
+  .prop h3 {
+    font-size: var(--t-h3); font-weight: 600; letter-spacing: -0.008em;
+    margin: 0 0 11px; padding-left: 17px; border-left: 2px solid var(--accent);
+    margin-left: -19px;   /* optical: rule hangs into the margin */
+  }
+  .prop p { margin: 0; color: var(--ink-soft); max-width: 54ch; }
+
+  /* ---- quote: rhythm changes again ---- */
+  .quote { padding-bottom: 138px; }
+  blockquote {
+    margin: 0; border-top: 1px solid var(--rule); padding-top: 38px;
+    display: grid; grid-template-columns: 8fr 4fr; gap: 48px;
+  }
+  blockquote p {
+    font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    font-size: 27px; line-height: 1.42; letter-spacing: -0.009em; margin: 0;
+    text-indent: -0.42em;   /* optical: hanging quote mark */
+  }
+  figcaption { font-size: 15px; color: var(--ink-soft); align-self: end; }
+  figcaption b { display: block; color: var(--ink); font-weight: 600; }
+
+  /* ---- close ---- */
+  .close { padding-bottom: 96px; }
+  .close-inner {
+    background: var(--ink); color: var(--paper); border-radius: 5px;
+    padding: 58px 64px 62px; display: grid; grid-template-columns: 6fr 4fr;
+    gap: 40px; align-items: end;
+  }
+  .close h2 { color: var(--paper); margin: 0; max-width: 16ch; }
+  .close .btn { background: var(--paper); color: var(--ink); justify-self: end; }
+
+  @media (max-width: 900px) {
+    :root { --t-display: 46px; --t-h2: 31px; --t-lead: 19px; }
+    .hero-grid, .prop-list, blockquote, .close-inner { grid-template-columns: 1fr; }
+    .hero-art { margin-right: -32px; }
+    .prop:first-child { max-width: none; }
+    .hero { padding-bottom: 96px; }
+  }
+  @media (max-width: 520px) {
+    :root { --t-display: 37px; }
+    .wrap { padding: 0 22px; }
+    .stat-card { left: auto; right: 8px; bottom: -34px; width: 178px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero"><div class="wrap"><div class="hero-grid">
+    <div>
+      <p class="eyebrow">Invoicing, unbothered</p>
+      <h1>Get paid without <em>chasing</em> anyone.</h1>
+      <p class="lead">Ledgerline writes the reminder, tracks the payment and files the receipt. You keep designing.</p>
+      <div class="cta-row">
+        <a class="btn" href="#">Start free
+          <svg width="13" height="11" viewBox="0 0 13 11" fill="none"><path d="M1 5.5h10M7.5 1.5l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <span class="btn-note">No card. 14 days.</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg">
+        <rect width="420" height="300" fill="#efe9e0"/>
+        <rect x="28" y="30" width="150" height="11" rx="2" fill="#c9c0b4"/>
+        <rect x="28" y="56" width="96" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="28" y="104" width="364" height="1" fill="#dbd4c9"/>
+        <rect x="28" y="126" width="204" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="330" y="126" width="62" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="28" y="156" width="176" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="342" y="156" width="50" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="28" y="186" width="192" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="336" y="186" width="56" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="28" y="228" width="364" height="1" fill="#dbd4c9"/>
+        <rect x="286" y="248" width="106" height="13" rx="2" fill="#2f4dd0" opacity=".82"/>
+      </svg>
+      <div class="stat-card"><b>11 days</b><span>faster payment, median</span></div>
+    </div>
+  </div></div></section>
+
+  <section class="props"><div class="wrap">
+    <h2>Built for people who bill by the project.</h2>
+    <div class="prop-list">
+      <div class="prop"><h3>Reminders that don't sound like you wrote them at 1am</h3>
+        <p>Escalating tone, sent on your schedule, paused the moment money lands. Nothing goes out that you wouldn't have signed.</p></div>
+      <div class="prop"><h3>Retainers that roll themselves</h3>
+        <p>Recurring scope, automatic proration, and a running balance the client can actually read.</p></div>
+      <div class="prop"><h3>Books that close in an afternoon</h3>
+        <p>Every receipt matched and categorised, exported the way your accountant already asks for it.</p></div>
+    </div>
+  </div></section>
+
+  <section class="quote"><div class="wrap">
+    <blockquote>
+      <p>“I stopped budgeting a day a month for invoice admin. That day went back into client work — it paid for the tool eleven times over.”</p>
+      <figcaption><b>Ama Serwaa</b>Brand designer, Accra</figcaption>
+    </blockquote>
+  </div></section>
+
+  <section class="close"><div class="wrap"><div class="close-inner">
+    <h2>Send your first invoice tonight.</h2>
+    <a class="btn" href="#">Start free
+      <svg width="13" height="11" viewBox="0 0 13 11" fill="none"><path d="M1 5.5h10M7.5 1.5l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div></div></section>
+</main>
+</body>
+</html>

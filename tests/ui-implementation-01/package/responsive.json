@@ -1,0 +1,133 @@
+{
+  "cascade": "mobile-first: compact inherits medium inherits base. Apply in that order.",
+  "medium": {
+    "width": 900,
+    "overrides": [
+      {
+        "id": "row_hero",
+        "name": "Row",
+        "changes": {
+          "ratio": "",
+          "direction": "column",
+          "gap": 40
+        }
+      },
+      {
+        "id": "t_h1",
+        "name": "Text",
+        "changes": {
+          "fontSize": 46
+        }
+      },
+      {
+        "id": "t_lead",
+        "name": "Text",
+        "changes": {
+          "fontSize": 19
+        }
+      },
+      {
+        "id": "stk_art",
+        "name": "Stack",
+        "changes": {
+          "bleed": {
+            "left": 0,
+            "right": 32
+          }
+        }
+      },
+      {
+        "id": "t_h2",
+        "name": "Text",
+        "changes": {
+          "fontSize": 31
+        }
+      },
+      {
+        "id": "row_props",
+        "name": "Row",
+        "changes": {
+          "ratio": "",
+          "direction": "column",
+          "gap": 44
+        }
+      },
+      {
+        "id": "row_quote",
+        "name": "Row",
+        "changes": {
+          "ratio": "",
+          "direction": "column",
+          "gap": 24,
+          "align": "stretch"
+        }
+      },
+      {
+        "id": "row_close",
+        "name": "Row",
+        "changes": {
+          "ratio": "",
+          "direction": "column",
+          "gap": 28,
+          "align": "stretch",
+          "padY": 44,
+          "padX": 36
+        }
+      },
+      {
+        "id": "t_h2close",
+        "name": "Text",
+        "changes": {
+          "fontSize": 31
+        }
+      }
+    ]
+  },
+  "compact": {
+    "width": 480,
+    "overrides": [
+      {
+        "id": "row_hero",
+        "name": "Row",
+        "changes": {
+          "gap": 32
+        }
+      },
+      {
+        "id": "t_h1",
+        "name": "Text",
+        "changes": {
+          "fontSize": 37
+        }
+      },
+      {
+        "id": "stk_art",
+        "name": "Stack",
+        "changes": {
+          "bleed": {
+            "left": 0,
+            "right": 22
+          }
+        }
+      },
+      {
+        "id": "card_stat",
+        "name": "Stack",
+        "changes": {
+          "width": 178,
+          "pull": {
+            "top": 34,
+            "left": 0
+          }
+        }
+      },
+      {
+        "id": "t_quote",
+        "name": "Text",
+        "changes": {
+          "fontSize": 21
+        }
+      }
+    ]
+  }
+}

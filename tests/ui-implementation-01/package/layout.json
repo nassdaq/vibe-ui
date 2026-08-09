@@ -1,0 +1,438 @@
+{
+  "root": {
+    "id": "root",
+    "type": "section",
+    "name": "Page",
+    "padTop": 0,
+    "padBottom": 0,
+    "padX": 0,
+    "maxWidth": 0,
+    "background": "#faf8f5",
+    "children": [
+      {
+        "id": "sec_hero",
+        "type": "section",
+        "name": "Hero",
+        "padTop": 88,
+        "padBottom": 132,
+        "padX": 32,
+        "maxWidth": 1120,
+        "background": null,
+        "children": [
+          {
+            "id": "row_hero",
+            "type": "row",
+            "name": "Row",
+            "direction": "row",
+            "gap": 56,
+            "align": "flex-start",
+            "justify": "flex-start",
+            "widthMode": "fill",
+            "width": null,
+            "ratio": "7 5",
+            "wrap": false,
+            "children": [
+              {
+                "id": "stk_copy",
+                "type": "stack",
+                "name": "Stack",
+                "direction": "column",
+                "gap": 0,
+                "align": "stretch",
+                "justify": "flex-start",
+                "widthMode": "fill",
+                "width": null,
+                "ratio": null,
+                "wrap": false,
+                "children": [
+                  {
+                    "id": "t_eyebrow",
+                    "type": "text",
+                    "name": "Text",
+                    "craft": {
+                      "spaceAfter": {
+                        "px": 20,
+                        "note": "intra-stack rhythm — deliberately not the parent gap"
+                      }
+                    }
+                  },
+                  {
+                    "id": "t_h1",
+                    "type": "text",
+                    "name": "Text",
+                    "craft": {
+                      "spaceAfter": {
+                        "px": 26,
+                        "note": "intra-stack rhythm — deliberately not the parent gap"
+                      }
+                    }
+                  },
+                  {
+                    "id": "t_lead",
+                    "type": "text",
+                    "name": "Text",
+                    "craft": {
+                      "spaceAfter": {
+                        "px": 36,
+                        "note": "intra-stack rhythm — deliberately not the parent gap"
+                      }
+                    }
+                  },
+                  {
+                    "id": "row_cta",
+                    "type": "row",
+                    "name": "Row",
+                    "direction": "row",
+                    "gap": 22,
+                    "align": "center",
+                    "justify": "flex-start",
+                    "widthMode": "hug",
+                    "width": null,
+                    "ratio": null,
+                    "wrap": false,
+                    "children": [
+                      {
+                        "id": "btn_hero",
+                        "type": "button",
+                        "name": "Button",
+                        "padY": 15,
+                        "padX": 26,
+                        "radius": 3,
+                        "background": "#16151a",
+                        "color": "#faf8f5",
+                        "href": "#"
+                      },
+                      {
+                        "id": "t_note",
+                        "type": "text",
+                        "name": "Text"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "id": "stk_art",
+                "type": "stack",
+                "name": "Stack",
+                "direction": "column",
+                "gap": 0,
+                "align": "stretch",
+                "justify": "flex-start",
+                "widthMode": "fill",
+                "width": null,
+                "ratio": null,
+                "wrap": false,
+                "craft": {
+                  "bleed": {
+                    "left": 0,
+                    "right": 130,
+                    "note": "element intentionally escapes the container edge"
+                  },
+                  "opticalOffset": {
+                    "x": 0,
+                    "y": 14,
+                    "intentional": true,
+                    "note": "DO NOT normalize to the spacing scale"
+                  }
+                },
+                "children": [
+                  {
+                    "id": "img_art",
+                    "type": "image",
+                    "name": "Image",
+                    "asset": "assets/img-1.svg",
+                    "aspect": 1.4,
+                    "fit": "cover",
+                    "focal": "50% 50%",
+                    "radius": 6,
+                    "widthMode": "fill",
+                    "width": 420
+                  },
+                  {
+                    "id": "card_stat",
+                    "type": "stack",
+                    "name": "Stack",
+                    "direction": "column",
+                    "gap": 2,
+                    "align": "stretch",
+                    "justify": "flex-start",
+                    "widthMode": "fixed",
+                    "width": 216,
+                    "ratio": null,
+                    "wrap": false,
+                    "craft": {
+                      "overlap": {
+                        "top": 46,
+                        "left": 64,
+                        "note": "negative margin creating deliberate overlap"
+                      },
+                      "z": 2
+                    },
+                    "children": [
+                      {
+                        "id": "t_stat",
+                        "type": "text",
+                        "name": "Text"
+                      },
+                      {
+                        "id": "t_statsub",
+                        "type": "text",
+                        "name": "Text"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec_props",
+        "type": "section",
+        "name": "Props",
+        "padTop": 0,
+        "padBottom": 104,
+        "padX": 32,
+        "maxWidth": 1120,
+        "background": null,
+        "children": [
+          {
+            "id": "stk_props",
+            "type": "stack",
+            "name": "Stack",
+            "direction": "column",
+            "gap": 44,
+            "align": "stretch",
+            "justify": "flex-start",
+            "widthMode": "fill",
+            "width": null,
+            "ratio": null,
+            "wrap": false,
+            "children": [
+              {
+                "id": "t_h2",
+                "type": "text",
+                "name": "Text"
+              },
+              {
+                "id": "stk_prop1",
+                "type": "stack",
+                "name": "Stack",
+                "direction": "column",
+                "gap": 11,
+                "align": "stretch",
+                "justify": "flex-start",
+                "widthMode": "fill",
+                "width": null,
+                "ratio": null,
+                "wrap": false,
+                "children": [
+                  {
+                    "id": "t_p1h",
+                    "type": "text",
+                    "name": "Text",
+                    "craft": {
+                      "spaceAfter": {
+                        "px": 11,
+                        "note": "intra-stack rhythm — deliberately not the parent gap"
+                      },
+                      "opticalOffset": {
+                        "x": -2,
+                        "y": 0,
+                        "intentional": true,
+                        "note": "DO NOT normalize to the spacing scale"
+                      }
+                    }
+                  },
+                  {
+                    "id": "t_p1b",
+                    "type": "text",
+                    "name": "Text"
+                  }
+                ]
+              },
+              {
+                "id": "row_props",
+                "type": "row",
+                "name": "Row",
+                "direction": "row",
+                "gap": 72,
+                "align": "flex-start",
+                "justify": "flex-start",
+                "widthMode": "fill",
+                "width": null,
+                "ratio": "1 1",
+                "wrap": false,
+                "children": [
+                  {
+                    "id": "stk_prop2",
+                    "type": "stack",
+                    "name": "Stack",
+                    "direction": "column",
+                    "gap": 11,
+                    "align": "stretch",
+                    "justify": "flex-start",
+                    "widthMode": "fill",
+                    "width": null,
+                    "ratio": null,
+                    "wrap": false,
+                    "children": [
+                      {
+                        "id": "t_p2h",
+                        "type": "text",
+                        "name": "Text"
+                      },
+                      {
+                        "id": "t_p2b",
+                        "type": "text",
+                        "name": "Text"
+                      }
+                    ]
+                  },
+                  {
+                    "id": "stk_prop3",
+                    "type": "stack",
+                    "name": "Stack",
+                    "direction": "column",
+                    "gap": 11,
+                    "align": "stretch",
+                    "justify": "flex-start",
+                    "widthMode": "fill",
+                    "width": null,
+                    "ratio": null,
+                    "wrap": false,
+                    "children": [
+                      {
+                        "id": "t_p3h",
+                        "type": "text",
+                        "name": "Text"
+                      },
+                      {
+                        "id": "t_p3b",
+                        "type": "text",
+                        "name": "Text"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec_quote",
+        "type": "section",
+        "name": "Quote",
+        "padTop": 0,
+        "padBottom": 138,
+        "padX": 32,
+        "maxWidth": 1120,
+        "background": null,
+        "children": [
+          {
+            "id": "row_quote",
+            "type": "row",
+            "name": "Row",
+            "direction": "row",
+            "gap": 48,
+            "align": "flex-end",
+            "justify": "flex-start",
+            "widthMode": "fill",
+            "width": null,
+            "ratio": "8 4",
+            "wrap": false,
+            "children": [
+              {
+                "id": "t_quote",
+                "type": "text",
+                "name": "Text",
+                "craft": {
+                  "opticalOffset": {
+                    "x": -6,
+                    "y": 0,
+                    "intentional": true,
+                    "note": "DO NOT normalize to the spacing scale"
+                  }
+                }
+              },
+              {
+                "id": "stk_cite",
+                "type": "stack",
+                "name": "Stack",
+                "direction": "column",
+                "gap": 0,
+                "align": "stretch",
+                "justify": "flex-end",
+                "widthMode": "fill",
+                "width": null,
+                "ratio": null,
+                "wrap": false,
+                "children": [
+                  {
+                    "id": "t_citename",
+                    "type": "text",
+                    "name": "Text"
+                  },
+                  {
+                    "id": "t_citerole",
+                    "type": "text",
+                    "name": "Text"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec_close",
+        "type": "section",
+        "name": "Close",
+        "padTop": 0,
+        "padBottom": 96,
+        "padX": 32,
+        "maxWidth": 1120,
+        "background": null,
+        "children": [
+          {
+            "id": "row_close",
+            "type": "row",
+            "name": "Row",
+            "direction": "row",
+            "gap": 40,
+            "align": "flex-end",
+            "justify": "flex-start",
+            "widthMode": "fill",
+            "width": null,
+            "ratio": "6 4",
+            "wrap": false,
+            "children": [
+              {
+                "id": "t_h2close",
+                "type": "text",
+                "name": "Text"
+              },
+              {
+                "id": "btn_close",
+                "type": "button",
+                "name": "Button",
+                "padY": 15,
+                "padX": 26,
+                "radius": 3,
+                "background": "#faf8f5",
+                "color": "#16151a",
+                "href": "#",
+                "craft": {
+                  "selfX": "end"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
