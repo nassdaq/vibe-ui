@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto'
 import { writeFileSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { resolve as R } from 'node:path'
+import { resolveFonts } from './fonts.mjs'
 
 const SRC = process.argv[2] || 'compiler/design.json'
 const OUT = 'package'
@@ -156,8 +157,17 @@ const files = {
 }
 for (const [f, data] of Object.entries(files)) writeFileSync(`${OUT}/${f}`, JSON.stringify(data, null, 2))
 
-// ---------- reference render: same Renderer as the canvas ----------
+// ---------- fonts: package the bytes, or say plainly that we could not ----------
 mkdirSync('editor/public', { recursive: true })
+const fontWeights = [...new Set(type.map((t) => t.fontWeight).filter(Boolean))]
+const { manifest: fontManifest, packageCss, devCss } =
+  await resolveFonts({ families, weights: fontWeights, outDirs: [OUT, 'editor/public'] })
+files['fonts.json'] = fontManifest
+writeFileSync(`${OUT}/fonts.json`, JSON.stringify(fontManifest, null, 2))
+writeFileSync(`${OUT}/fonts.css`, packageCss)
+writeFileSync('editor/public/fonts.css', devCss)
+
+// ---------- reference render: same Renderer as the canvas ----------
 writeFileSync('editor/public/design.json', JSON.stringify(doc))
 
 // own port — the editor dev server may already hold the configured one
