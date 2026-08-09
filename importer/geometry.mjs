@@ -18,6 +18,18 @@
 export const NOISE = 2          // px — below this, differences are not intentional
 const OPTICAL_MAX = 24          // px — above this it is layout, not a nudge
 
+// Alignment is a judgement about intent, not a measurement, so it gets a looser
+// tolerance than geometry. One decorative element sitting 2.5px off centre
+// should not make an obviously centred hero read as left-aligned.
+const ALIGN_EPS = 8
+
+// Tight leading makes stacked text bounding boxes bleed into each other by a
+// few px. That is not a designer stacking things on purpose. Only treat boxes
+// as deliberately overlapping when the overlap is a real share of the smaller
+// one; otherwise cut between them.
+const OVERLAP_MIN_PX = 10
+const OVERLAP_MIN_RATIO = 0.25
+
 const right = (b) => b.x + b.w
 const bottom = (b) => b.y + b.h
 const contains = (a, b) =>
@@ -43,17 +55,22 @@ function partition(boxes, axis) {
   const end = axis === 'y' ? bottom : right
   const sorted = [...boxes].sort((a, b) => start(a) - start(b))
 
+  const size = (b) => end(b) - start(b)
   const groups = []
   let current = [sorted[0]]
   let reach = end(sorted[0])
+  let reachBox = sorted[0]
   for (const box of sorted.slice(1)) {
-    if (start(box) >= reach - NOISE) {       // clean line between them
-      groups.push({ boxes: current, end: reach })
+    const overlap = reach - start(box)
+    const minor = overlap < OVERLAP_MIN_PX || overlap < OVERLAP_MIN_RATIO * Math.min(size(box), size(reachBox))
+    if (overlap <= NOISE || minor) {         // a clean line, or close enough to one
+      groups.push({ boxes: current, end: Math.min(reach, start(box)) })
       current = [box]
       reach = end(box)
+      reachBox = box
     } else {
       current.push(box)
-      reach = Math.max(reach, end(box))
+      if (end(box) > reach) { reach = end(box); reachBox = box }
     }
   }
   groups.push({ boxes: current, end: reach })
@@ -72,7 +89,7 @@ function alignmentOf(groups, axis, box) {
   const containerSize = axis === 'y' ? box.w : box.h
 
   const flat = groups.map((g) => ({ lead: Math.min(...g.map(lead)), size: Math.max(...g.map((b) => lead(b) + size(b))) - Math.min(...g.map(lead)) }))
-  const same = (vals) => Math.max(...vals) - Math.min(...vals) <= NOISE
+  const same = (vals) => Math.max(...vals) - Math.min(...vals) <= ALIGN_EPS
 
   if (same(flat.map((f) => f.size)) && Math.abs(flat[0].size - containerSize) <= NOISE) return 'stretch'
   if (same(flat.map((f) => f.lead))) return 'flex-start'
@@ -160,9 +177,22 @@ function leaf(box, depth) {
       family: box.family || 'Inter', fontSize: box.fontSize || 16, fontWeight: box.fontWeight || 400,
       lineHeight: box.lineHeight || 1.4, tracking: 0, measure: 0, align: 'left', color: box.color || '#000000', italic: false }
 
-  if (box.kind === 'image')
-    return { ...base, type: 'image', src: box.src || '', alt: box.name || '',
+  if (box.kind === 'image') {
+    const img = { ...base, type: 'image', src: box.src || '', alt: box.name || '',
       aspect: +(box.w / box.h).toFixed(3), radius: box.radius || 0, widthMode: 'fixed', width: Math.round(box.w), fit: 'cover', focal: '50% 50%' }
+    // An image can contain other elements — decorative shapes layered over a
+    // backdrop, a badge on a photo. Dropping them because <img> takes no
+    // children is silent data loss, so wrap instead.
+    const over = box.kids?.length ? nest(box.kids) : []
+    if (!over.length) return img
+    const layered = over.length === 1 ? leaf(over[0], depth + 1) : build(over, box, depth + 1)
+    layered.pull = { top: Math.round(box.h), left: Math.round(over[0].x - box.x) }
+    layered.z = 1
+    return { ...base, id: `${img.id}_wrap`, type: 'stack', name: `${box.name || 'Image'} group`,
+      direction: 'column', gap: 0, align: 'flex-start', justify: 'flex-start',
+      widthMode: 'fixed', width: Math.round(box.w), background: '', radius: 0, padY: 0, padX: 0,
+      children: [img, layered] }
+  }
 
   // a plain rectangle with children becomes a container; without, a fixed box
   const kids = box.kids?.length ? nest(box.kids) : []
