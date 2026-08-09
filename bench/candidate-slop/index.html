@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ledgerline — archetypal AI output</title>
+<style>
+  /* Same brief, same copy, same asset. Default agent treatment. */
+  :root {
+    --primary: #6366f1;
+    --text: #111827;
+    --muted: #6b7280;
+    --bg: #ffffff;
+    --border: #e5e7eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 400 16px/1.6 Inter, system-ui, -apple-system, sans-serif;
+  }
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+  section { padding: 80px 0; }
+
+  .hero { text-align: center; background: linear-gradient(135deg, #eef2ff 0%, #faf5ff 100%); }
+  .badge {
+    display: inline-block; background: #e0e7ff; color: var(--primary);
+    padding: 8px 16px; border-radius: 9999px; font-size: 14px;
+    font-weight: 500; margin-bottom: 24px;
+  }
+  h1 { font-size: 48px; font-weight: 700; line-height: 1.2; margin: 0 0 24px; }
+  .hero p { font-size: 20px; color: var(--muted); max-width: 600px; margin: 0 auto 32px; }
+  .btn {
+    display: inline-block; background: var(--primary); color: #fff;
+    padding: 16px 32px; border-radius: 8px; font-size: 16px;
+    font-weight: 600; text-decoration: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  .hero-image { margin: 48px auto 0; max-width: 800px; }
+  .hero-image svg { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+  h2 { font-size: 36px; font-weight: 700; text-align: center; margin: 0 0 16px; }
+  .section-sub { font-size: 18px; color: var(--muted); text-align: center; max-width: 600px; margin: 0 auto 48px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .card {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px;
+    padding: 32px; text-align: center;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+  }
+  .icon {
+    width: 48px; height: 48px; border-radius: 12px; background: #e0e7ff;
+    margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;
+  }
+  .card h3 { font-size: 20px; font-weight: 600; margin: 0 0 12px; }
+  .card p { color: var(--muted); margin: 0; font-size: 16px; }
+
+  .testimonial { background: #f9fafb; text-align: center; }
+  .testimonial blockquote { max-width: 700px; margin: 0 auto; }
+  .testimonial p { font-size: 20px; line-height: 1.6; margin: 0 0 24px; }
+  .testimonial cite { font-style: normal; font-size: 16px; font-weight: 600; display: block; }
+  .testimonial small { color: var(--muted); font-size: 14px; }
+
+  .cta { text-align: center; background: linear-gradient(135deg, #eef2ff 0%, #faf5ff 100%); }
+  .cta h2 { margin-bottom: 32px; }
+
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+  .hero > *, .card, h2, .section-sub, blockquote { animation: fadeInUp 0.6s ease-out; }
+
+  @media (max-width: 768px) {
+    h1 { font-size: 36px; }
+    h2 { font-size: 28px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero"><div class="container">
+    <span class="badge">Invoicing, unbothered</span>
+    <h1>Get paid without chasing anyone.</h1>
+    <p>Ledgerline writes the reminder, tracks the payment and files the receipt. You keep designing.</p>
+    <a class="btn" href="#">Start free</a>
+    <div class="hero-image">
+      <svg viewBox="0 0 420 300" xmlns="http://www.w3.org/2000/svg">
+        <rect width="420" height="300" fill="#efe9e0"/>
+        <rect x="28" y="30" width="150" height="11" rx="2" fill="#c9c0b4"/>
+        <rect x="28" y="56" width="96" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="28" y="104" width="364" height="1" fill="#dbd4c9"/>
+        <rect x="28" y="126" width="204" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="330" y="126" width="62" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="28" y="156" width="176" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="342" y="156" width="50" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="28" y="186" width="192" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="336" y="186" width="56" height="9" rx="2" fill="#d8d1c7"/>
+        <rect x="28" y="228" width="364" height="1" fill="#dbd4c9"/>
+        <rect x="286" y="248" width="106" height="13" rx="2" fill="#2f4dd0" opacity=".82"/>
+      </svg>
+    </div>
+  </div></section>
+
+  <section class="features"><div class="container">
+    <h2>Built for people who bill by the project.</h2>
+    <p class="section-sub">Everything you need to get paid on time, every time.</p>
+    <div class="grid">
+      <div class="card"><div class="icon">✉️</div><h3>Smart Reminders</h3>
+        <p>Escalating tone, sent on your schedule, paused the moment money lands.</p></div>
+      <div class="card"><div class="icon">🔄</div><h3>Auto Retainers</h3>
+        <p>Recurring scope, automatic proration, and a running balance clients can read.</p></div>
+      <div class="card"><div class="icon">📊</div><h3>Easy Books</h3>
+        <p>Every receipt matched and categorised, exported the way accountants ask for it.</p></div>
+    </div>
+  </div></section>
+
+  <section class="testimonial"><div class="container"><blockquote>
+    <p>"I stopped budgeting a day a month for invoice admin. That day went back into client work — it paid for the tool eleven times over."</p>
+    <cite>Ama Serwaa</cite><small>Brand designer, Accra</small>
+  </blockquote></div></section>
+
+  <section class="cta"><div class="container">
+    <h2>Send your first invoice tonight.</h2>
+    <a class="btn" href="#">Start free</a>
+  </div></section>
+</main>
+</body>
+</html>
