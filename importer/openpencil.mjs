@@ -13,6 +13,21 @@
 
 import { execFileSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+
+// @open-pencil/cli is a Bun package — under Node it dies with "Bun is not
+// defined" inside loadDocument. Resolve a runner that actually works rather
+// than making the caller discover that.
+function resolveRunner(bin) {
+  if (bin && bin !== 'openpencil') return { cmd: bin, pre: [] }
+  const bun = [join(homedir(), '.bun/bin/bun'), '/opt/homebrew/bin/bun', 'bun'].find(
+    (b) => b === 'bun' || existsSync(b))
+  const dist = ['/tmp/node_modules/@open-pencil/cli/dist/index.mjs',
+    join(process.cwd(), 'node_modules/@open-pencil/cli/dist/index.mjs')].find(existsSync)
+  if (bun && dist) return { cmd: bun, pre: [dist] }
+  return { cmd: 'openpencil', pre: [] }
+}
 
 // Runs inside `openpencil eval`. Emits nodes in the shape the Figma REST
 // importer already understands, so the mapping, geometry inference, gradient
@@ -82,7 +97,8 @@ const page = figma.currentPage
 const roots = page.children
 const target = __TARGET__
 const node = target ? (roots.find((c) => c.id === target) || page.findOne((c) => c.id === target)) : roots[0]
-JSON.stringify({ name: figma.root.name, document: walk(node) })
+// eval returns nothing to the caller — console.log is the output channel
+console.log(JSON.stringify({ name: figma.root.name, document: walk(node) }))
 `
 
 export function isOpenPencilFile(p) {
@@ -91,14 +107,18 @@ export function isOpenPencilFile(p) {
 
 export async function importFromOpenPencil({ file, nodeId, bin = 'openpencil' }) {
   const code = DUMP.replace('__TARGET__', nodeId ? JSON.stringify(nodeId) : 'null')
+  const { cmd, pre } = resolveRunner(bin)
   let raw
   try {
-    raw = execFileSync(bin, [ 'eval', file, '--stdin', '--json', '--quiet' ],
-      { input: code, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
+    raw = execFileSync(cmd, [...pre, 'eval', file, '--stdin'],
+      { input: code, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024 })
   } catch (e) {
+    const out = String(e.stderr || e.stdout || e.message)
     const hint = /ENOENT/.test(e.message)
-      ? `\n  ${bin} not found — install it with:  npm i -g @open-pencil/cli`
-      : `\n  ${String(e.stderr || e.message).trim().split('\n').slice(0, 4).join('\n  ')}`
+      ? `\n  ${cmd} not found — install with:  bun add -g @open-pencil/cli   (it is a Bun package, not Node)`
+      : /Bun is not defined/.test(out)
+        ? `\n  the CLI needs the Bun runtime — install bun, then:  bun add -g @open-pencil/cli`
+        : `\n  ${out.trim().split('\n').slice(0, 5).join('\n  ')}`
     throw new Error(`openpencil eval failed on ${file}${hint}`)
   }
 
