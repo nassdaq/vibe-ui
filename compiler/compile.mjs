@@ -11,16 +11,20 @@ import { createHash } from 'node:crypto'
 import { writeFileSync, mkdirSync, readFileSync, rmSync, existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import { resolve as R } from 'node:path'
+import { resolveFonts } from './fonts.mjs'
 
 const SRC = process.argv[2] || 'compiler/design.json'
 const OUT = 'package'
-const VIEWPORTS = { expanded: 1440, medium: 900, compact: 480 }
+// honour the document's own viewports; an imported design's base width is
+// the Figma frame width, not an assumed 1440
+let VIEWPORTS = { expanded: 1440, medium: 900, compact: 480 }
 
 if (!existsSync(SRC)) {
   console.error(`no design at ${SRC}\nExport design.json from the editor, or pass a path.`)
   process.exit(1)
 }
 const doc = JSON.parse(readFileSync(SRC, 'utf8'))
+if (doc.meta?.viewports) VIEWPORTS = doc.meta.viewports
 
 rmSync(OUT, { recursive: true, force: true })
 for (const d of ['', '/assets', '/reference']) mkdirSync(OUT + d, { recursive: true })
@@ -86,6 +90,7 @@ walk(doc.root, (n) => {
     tracking: n.tracking ? `${n.tracking}em` : '0',
     measure: n.measure ? `${n.measure}ch` : null,
     align: n.align || 'left', color: n.color, italic: !!n.italic,
+    ...(n.gradient ? { gradient: n.gradient, gradientNote: 'paint as background-image and clip to the glyphs; color is transparent' } : {}),
     // the renderer uppercases the eyebrow role; if that is not stated here the
     // consumer can only discover it by looking at the reference image
     textTransform: n.role === 'eyebrow' ? 'uppercase' : 'none',
@@ -156,8 +161,17 @@ const files = {
 }
 for (const [f, data] of Object.entries(files)) writeFileSync(`${OUT}/${f}`, JSON.stringify(data, null, 2))
 
-// ---------- reference render: same Renderer as the canvas ----------
+// ---------- fonts: package the bytes, or say plainly that we could not ----------
 mkdirSync('editor/public', { recursive: true })
+const fontWeights = [...new Set(type.map((t) => t.fontWeight).filter(Boolean))]
+const { manifest: fontManifest, packageCss, devCss } =
+  await resolveFonts({ families, weights: fontWeights, outDirs: [OUT, 'editor/public'] })
+files['fonts.json'] = fontManifest
+writeFileSync(`${OUT}/fonts.json`, JSON.stringify(fontManifest, null, 2))
+writeFileSync(`${OUT}/fonts.css`, packageCss || '/* no packaged faces — see fonts.json for the families you must have installed */\n')
+writeFileSync('editor/public/fonts.css', devCss)
+
+// ---------- reference render: same Renderer as the canvas ----------
 writeFileSync('editor/public/design.json', JSON.stringify(doc))
 
 // own port — the editor dev server may already hold the configured one
@@ -232,6 +246,10 @@ writeFileSync(`${OUT}/manifest.json`, JSON.stringify({
 writeFileSync(`${OUT}/SKILL.md`, readFileSync('compiler/SKILL.template.md', 'utf8'))
 
 try {
+  // zip -r UPDATES an existing archive rather than replacing it, so a previous
+  // compile's files survive inside the new one. A package that silently carries
+  // another design's fonts and assets is not a package.
+  rmSync('package.zip', { force: true })
   execFileSync('zip', ['-qr', 'package.zip', OUT])
   console.log('zipped -> package.zip')
 } catch { console.log('(zip CLI unavailable — package/ directory written)') }

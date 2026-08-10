@@ -69,75 +69,106 @@ await server.close()
 
 // ---------- rules ----------
 const proposals = []
-const add = (vp, id, patch, kind, why, question) =>
-  proposals.push({ vp, id, name: index[id]?.node.name || id, patch, kind, why, question })
+const add = (vp, id, patch, kind, why, question, group) =>
+  proposals.push({ vp, id, name: index[id]?.node.name || id, patch, kind, why, question, group })
+
+// Body size = the most common text size. The type ramp is ANCHORED to it, so
+// larger type shrinks more than body copy does. A flat ratio does not match
+// what designers actually do; anchoring reproduces the hand-authored ramp
+// closely (67->46 and 21->19 at medium both fall out of the same k).
+const sizeCount = {}
+walk(doc.root, (n) => { if (n.type === 'text' && n.fontSize) sizeCount[n.fontSize] = (sizeCount[n.fontSize] || 0) + 1 })
+const anchor = +(Object.entries(sizeCount).sort((a, b) => b[1] - a[1])[0]?.[0]) || 16
+const RAMP = { medium: 0.58, compact: 0.40 }
+const GAP_SCALE = { medium: 0.70, compact: 0.55 }
+const PAD_SCALE = { medium: 0.75, compact: 0.55 }
+const sectionOf = (e) => !e ? null : e.node.type === 'section' ? e.node : sectionOf(index[e.parent?.id])
 
 for (const [vp, w] of Object.entries(TARGETS)) {
   const { nodes } = observed[vp]
-  const seenStack = new Set()
+  const stacked = new Set()
 
+  // -- pass 1: which rows stack --
   for (const [id, m] of Object.entries(nodes)) {
     const entry = index[id]
     if (!entry) continue
     const n = entry.node
+    if (!(n.type === 'row' || n.direction === 'row') || (n.children || []).length < 2) continue
 
-    // 1. horizontal overflow from a container bleed -> clamp to the gutter
-    if ((n.bleed?.left || n.bleed?.right) && m.right > w + 2) {
-      const section = (function up(e) { return !e ? null : e.node.type === 'section' ? e.node : up(index[e.parent?.id]) })(entry)
-      const gutter = section?.padX ?? 32
-      add(vp, id, { bleed: { left: n.bleed.left ? gutter : 0, right: n.bleed.right ? gutter : 0 } }, 'auto',
-        `bleeds to ${m.right}px at ${w}px viewport`, null)
-    }
+    const kids = n.children.map((c) => nodes[c.id]).filter(Boolean)
+    const squeezed = kids.filter((k) => k.hasText && k.w < MIN_TEXT_COL)
+    const overflows = kids.some((k) => k.right > w + 2)
 
-    // 2. a multi-column row whose children are squeezed -> stack
-    if ((n.type === 'row' || n.direction === 'row') && (n.children || []).length > 1 && !seenStack.has(id)) {
-      const kids = n.children.map((c) => nodes[c.id]).filter(Boolean)
-      const squeezed = kids.filter((k) => k.hasText && k.w < MIN_TEXT_COL)
-      const overflows = kids.some((k) => k.right > w + 2)
-      if (squeezed.length || overflows) {
-        seenStack.add(id)
-        add(vp, id, { direction: 'column', ratio: '', align: 'stretch' }, 'auto',
-          squeezed.length ? `${squeezed.length} column(s) under ${MIN_TEXT_COL}px` : 'columns overflow the viewport', null)
-        // overlap into a neighbouring column is meaningless once stacked
-        for (const c of n.children)
-          if (c.pull?.left) add(vp, c.id, { pull: { top: c.pull.top, left: 0 } }, 'auto',
-            'parent stacks, so there is no adjacent column to overlap', null)
-      }
-    }
-
-    // 2b. a ratio row that did NOT break structurally. At 900px a 7:5 split is
-    // still readable, so nothing forces a stack — but designers usually stack
-    // anyway because the columns feel cramped. That is taste, not geometry, so
-    // it must be asked rather than silently skipped or silently applied.
-    if (n.ratio && !seenStack.has(id) && (n.children || []).length > 1) {
-      const kids = n.children.map((c) => nodes[c.id]).filter(Boolean)
+    if (squeezed.length || overflows) {
+      stacked.add(id)
+      add(vp, id, { direction: 'column', ratio: '', align: 'stretch' }, 'auto',
+        squeezed.length ? `${squeezed.length} column(s) under ${MIN_TEXT_COL}px` : 'columns overflow the viewport', null)
+    } else if (n.ratio) {
+      // Still fits, so nothing forces a stack — but designers usually stack
+      // anyway because the columns feel cramped. Taste, so ask.
+      stacked.add(id)
       const narrowest = Math.min(...kids.map((k) => k.w))
       add(vp, id, { direction: 'column', ratio: '', align: 'stretch' }, 'ask',
         `${n.ratio} split still fits (narrowest column ${Math.round(narrowest)}px)`,
         `"${n.name}" still fits at ${w}px — stack it anyway, or keep the ${n.ratio} split?`)
     }
+  }
 
-    // 3. display type too large for the viewport -> step down (a judgement)
-    if (m.fontSize >= BIG_TYPE && m.fontSize > w / 16) {
-      const ratio = vp === 'medium' ? 0.68 : 0.55
-      add(vp, id, { fontSize: +(n.fontSize * ratio).toFixed(0) }, 'ask',
-        `${m.fontSize}px type at ${w}px viewport`,
-        `Step "${(n.text || n.name).slice(0, 34)}" down to ${Math.round(n.fontSize * ratio)}px at ${w}px, or keep ${n.fontSize}px?`)
+  // -- pass 2: consequences and viewport-wide scaling --
+  for (const [id, m] of Object.entries(nodes)) {
+    const entry = index[id]
+    if (!entry) continue
+    const n = entry.node
+
+    // A. a row that stacks needs a different gap — a 56px column gap is wrong
+    //    as a 56px row gap
+    if (stacked.has(id) && n.gap)
+      add(vp, id, { gap: Math.round(n.gap * GAP_SCALE[vp]) }, 'auto',
+        `stacking, so the ${n.gap}px column gap becomes vertical`, null)
+
+    // B. bleed clamps to the gutter at every viewport below base, not only when
+    //    it happens to overflow. A 130px bleed is a 1440px decision.
+    const gutter = sectionOf(entry)?.padX ?? 32
+    if ((n.bleed?.left || n.bleed?.right) && Math.max(n.bleed.left, n.bleed.right) > gutter) {
+      const clamp = vp === 'medium' ? gutter : Math.round(gutter * 0.7)
+      add(vp, id, { bleed: { left: n.bleed.left ? clamp : 0, right: n.bleed.right ? clamp : 0 } }, 'auto',
+        `${Math.max(n.bleed.left, n.bleed.right)}px bleed is a base-viewport decision`, null)
     }
 
-    // 4. heavy section rhythm on a small screen -> compress (a judgement)
-    if (n.type === 'section' && vp === 'compact' && (n.padTop + n.padBottom) > 140) {
+    // C. a horizontal overlap cannot survive once there is no room beside it
+    if (vp === 'compact' && n.pull?.left)
+      add(vp, id, { pull: { top: Math.round(n.pull.top * 0.75), left: 0 } }, 'auto',
+        'no horizontal neighbour to overlap at 480px', null)
+
+    // D. box padding compresses on narrow viewports
+    if ((n.padY || n.padX) && (n.type === 'row' || n.type === 'stack'))
+      add(vp, id, {
+        ...(n.padY ? { padY: Math.round(n.padY * PAD_SCALE[vp]) } : {}),
+        ...(n.padX ? { padX: Math.round(n.padX * PAD_SCALE[vp]) } : {}),
+      }, 'auto', `${n.padY}/${n.padX}px box padding at ${w}px`, null)
+
+    // E. type ramp — ONE decision for the whole design, applied consistently,
+    //    rather than a separate question per heading
+    if (n.type === 'text' && n.fontSize > anchor && n.fontSize >= BIG_TYPE * 0.5) {
+      const next = Math.round(anchor + (n.fontSize - anchor) * RAMP[vp])
+      if (next < n.fontSize)
+        add(vp, id, { fontSize: next }, 'ask',
+          `${n.fontSize}px -> ${next}px`,
+          `Scale type down at narrow widths, anchored on ${anchor}px body? (display ${Math.max(...Object.keys(sizeCount).map(Number))}px would become ${Math.round(anchor + (Math.max(...Object.keys(sizeCount).map(Number)) - anchor) * RAMP.compact)}px at 480)`,
+          'type-ramp')
+    }
+
+    // F. heavy section rhythm on a small screen -> compress (a judgement)
+    if (n.type === 'section' && vp === 'compact' && (n.padTop + n.padBottom) > 140)
       add(vp, id, { padTop: Math.round(n.padTop * 0.7), padBottom: Math.round(n.padBottom * 0.7) }, 'ask',
         `${n.padTop}/${n.padBottom}px rhythm at 480px`,
         `Compress "${n.name}" rhythm to ${Math.round(n.padTop * 0.7)}/${Math.round(n.padBottom * 0.7)} at 480px, or keep it generous?`)
-    }
 
-    // 5. fixed width wider than the available content box -> must shrink
-    if (n.widthMode === 'fixed' && n.width && m.right > w + 2) {
+    // G. fixed width still overflowing after the above -> must shrink
+    if (n.widthMode === 'fixed' && n.width && m.right > w + 2)
       add(vp, id, { width: Math.round(w * 0.75) }, 'ask',
         `fixed ${n.width}px overflows`,
         `Shrink "${n.name}" to ${Math.round(w * 0.75)}px at ${w}px, or let it fill?`)
-    }
   }
 }
 
@@ -154,9 +185,9 @@ for (const p of proposals)
 // on small screens" is a single designer decision that answers both.
 const grouped = new Map()
 for (const p of ask) {
-  const key = `${p.id}/${Object.keys(p.patch).sort().join(',')}`
+  const key = p.group || `${p.id}/${Object.keys(p.patch).sort().join(',')}`
   if (!grouped.has(key)) grouped.set(key, { ...p, viewports: [] })
-  grouped.get(key).viewports.push(p.vp)
+  if (!grouped.get(key).viewports.includes(p.vp)) grouped.get(key).viewports.push(p.vp)
 }
 
 console.log(`\n  ${auto.length} inferred automatically`)

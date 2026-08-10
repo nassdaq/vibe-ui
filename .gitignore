@@ -15,3 +15,5 @@ bench/out/
 editor/public/design.json
 editor-smoke.png
 responsive/inferred.json
+editor/public/fonts/
+editor/public/fonts.css

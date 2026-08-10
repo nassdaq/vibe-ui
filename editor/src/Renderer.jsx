@@ -26,6 +26,7 @@ export function styleFor(n, vp) {
       s.gridTemplateColumns = n.ratio.split(/\s+/).map((x) => `${x}fr`).join(' ')
     }
     if (n.background) s.background = n.background
+    if (n.gradient) s.backgroundImage = n.gradient
     if (n.radius) s.borderRadius = px(n.radius)
     if (n.padY) { s.paddingTop = px(n.padY); s.paddingBottom = px(n.padY) }
     if (n.padX) { s.paddingLeft = px(n.padX); s.paddingRight = px(n.padX) }
@@ -41,6 +42,13 @@ export function styleFor(n, vp) {
     s.color = n.color
     s.margin = 0
     if (n.italic) s.fontStyle = 'italic'
+    // gradient text: paint the gradient and clip it to the glyphs
+    if (n.gradient) {
+      s.backgroundImage = n.gradient
+      s.WebkitBackgroundClip = 'text'
+      s.backgroundClip = 'text'
+      s.color = 'transparent'
+    }
     if (n.measure) s.maxWidth = `${n.measure}ch`
     // Figma gives text frames a px width; `ch` alone cannot express it, and
     // without this the line-breaks are wrong on every imported heading.
@@ -95,7 +103,10 @@ export function styleFor(n, vp) {
   }
   if (n.z) { s.position = s.position || 'relative'; s.zIndex = n.z }
   if (n.spaceAfter) s.marginBottom = px(n.spaceAfter)
-  if (n.selfX) s.justifySelf = n.selfX
+  // 'start' means "no opinion" — emitting it makes block-level boxes shrink to
+  // fit in Chromium, which silently narrowed any container whose content was
+  // narrower than the column. The compiler already treats it as the default.
+  if (n.selfX && n.selfX !== 'start') s.justifySelf = n.selfX
   if (n.widthMode === 'hug') s.width = 'fit-content'
   if (n.widthMode === 'fixed' && n.width) { s.width = px(n.width); s.flexShrink = 0 }
   return s
@@ -158,8 +169,12 @@ export function Node({ node, vp, selectedId, onSelect }) {
 }
 
 export function Renderer({ doc, vp, selectedId, onSelect }) {
+  // Page background comes from the document, not a constant. Hardcoding a
+  // light value painted cream everywhere a dark design's content did not
+  // reach, which reads as the background failing to cover the page.
+  const page = doc.root?.background || '#ffffff'
   return (
-    <div style={{ width: '100%', overflowX: 'clip', background: '#faf8f5' }}>
+    <div style={{ width: '100%', minHeight: '100%', overflowX: 'clip', background: page }}>
       <Node node={doc.root} vp={vp} selectedId={selectedId} onSelect={onSelect} />
     </div>
   )
