@@ -89,8 +89,7 @@ report names the failing field, so fix that field rather than guessing.
           console.log(`\n  ${stats.dropped.length} node(s) LOST during conversion:`)
           stats.dropped.slice(0, 10).forEach((d) => console.log(`    - ${d}`))
         }
-        console.log(`\n  Images are not embedded on this path yet — export them with:`)
-        console.log(`    openpencil export ${url} --format png`)
+        console.log(`  ${stats.inlined}/${stats.image} image(s) rendered and inlined${stats.failedImages ? `, ${stats.failedImages} failed` : ''}`)
         break
       }
 

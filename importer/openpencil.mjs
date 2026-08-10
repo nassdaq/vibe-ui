@@ -11,8 +11,9 @@
 //
 // Requires the CLI once:  npm i -g @open-pencil/cli
 
-import { execFileSync } from 'node:child_process'
-import { existsSync } from 'node:fs'
+import { execFileSync, execFile } from 'node:child_process'
+import { existsSync, readFileSync, rmSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 
@@ -139,5 +140,48 @@ export async function importFromOpenPencil({ file, nodeId, bin = 'openpencil' })
   // Hand off to the Figma converter — same node shape, so geometry inference,
   // gradients and structure recovery are all shared.
   const { convertFigmaDocument } = await import('./figma-rest.mjs')
-  return convertFigmaDocument({ doc: payload.document, fileName: payload.name, source: { tool: 'openpencil', file, nodeId: nodeId || null } })
+  const result = convertFigmaDocument({
+    doc: payload.document, fileName: payload.name,
+    source: { tool: 'openpencil', file, nodeId: nodeId || null },
+  })
+
+  const img = await exportImages({ file, runner: { cmd, pre }, wanted: result.wanted, tree: result.tree })
+  result.stats.inlined = img.inlined
+  result.stats.failedImages = img.failed
+  delete result.wanted
+  delete result.tree
+  return result
+}
+
+// The plugin API shim has no exportAsync, so rendered bytes come from the
+// export command — one process per node. A package that names an asset it
+// cannot carry is the same failure as an expiring URL, so this is not optional.
+async function exportImages({ file, runner, wanted, tree, concurrency = 4 }) {
+  if (!wanted?.size) return { inlined: 0, failed: 0 }
+  const dir = mkdtempSync(join(tmpdir(), 'vibeui-op-'))
+  const bySanitized = new Map()
+  ;(function w(n) { bySanitized.set(n.id, n); (n.children || []).forEach(w) })(tree)
+
+  const jobs = [...wanted].map(([sanitized, meta]) => ({ sanitized, ...meta }))
+  let inlined = 0, failed = 0
+  const run = (args) => new Promise((res) => execFile(runner.cmd, [...runner.pre, ...args],
+    { maxBuffer: 64 * 1024 * 1024 }, (err) => res(!err)))
+
+  let next = 0
+  await Promise.all(Array.from({ length: Math.min(concurrency, jobs.length) }, async () => {
+    while (next < jobs.length) {
+      const job = jobs[next++]
+      const out = join(dir, `${job.sanitized}.${job.format}`)
+      const ok = await run(['export', file, '--node', job.figmaId, '--format', job.format,
+        ...(job.format === 'png' ? ['--scale', '2'] : []), '-o', out])
+      const node = bySanitized.get(job.sanitized)
+      if (!ok || !existsSync(out) || !node) { failed++; continue }
+      const bytes = readFileSync(out)
+      if (!bytes.length) { failed++; continue }
+      node.src = `data:image/${job.format === 'svg' ? 'svg+xml' : 'png'};base64,${bytes.toString('base64')}`
+      inlined++
+    }
+  }))
+  rmSync(dir, { recursive: true, force: true })
+  return { inlined, failed }
 }
